@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+voice_worker/.venv/
+voice_worker/__pycache__/
+*.session
+*.session-journal
+
+# Environment
+.env
+
+# Temporary media files
+tmp/
+*.mp3
+*.mp4
+*.gif
+*.webm
+*.m4a
+*.part
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/

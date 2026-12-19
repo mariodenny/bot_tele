@@ -1,0 +1,5 @@
+pyrofork>=2.3.45
+py-tgcalls>=2.0.6
+aiohttp>=3.10.0
+python-dotenv>=1.0.1
+tgcrypto>=1.2.5

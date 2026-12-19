@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{title}}</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        Bot Telegram
+        <small>HRIS · AI · Media Admin</small>
+      </div>
+      <nav class="nav-links">
+        <a href="/" class="{{#if (eq activeMenu 'dashboard')}}active{{/if}}">Dashboard</a>
+        <a href="/hris" class="{{#if (eq activeMenu 'hris')}}active{{/if}}">HRIS Attendance</a>
+        <a href="/chat" class="{{#if (eq activeMenu 'chat')}}active{{/if}}">Chat Reply & Forward</a>
+        <a href="/setting" class="{{#if (eq activeMenu 'setting')}}active{{/if}}">Bot & AI Settings</a>
+      </nav>
+      <div class="sidebar-footer">
+        {{#if currentUser}}
+          <div><strong>{{currentUser.full_name}}</strong></div>
+          <div style="margin-bottom:10px;">@{{currentUser.username}} ({{currentUser.role}})</div>
+          <form method="POST" action="/auth/logout">
+            <button type="submit" class="btn btn-secondary btn-sm" style="width:100%;">Logout</button>
+          </form>
+        {{/if}}
+      </div>
+    </aside>
+
+    <main class="main-content">
+      {{{body}}}
+    </main>
+  </div>
+</body>
+</html>

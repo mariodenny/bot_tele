@@ -1,0 +1,25 @@
+{
+  "name": "bot-telegram-hris-ai",
+  "version": "1.0.0",
+  "description": "Telegram Bot with YouTube Music, 10s Video-to-GIF, Chat Reply/Forwarding, Group AI Auto-Reply (Groq), HRIS Attendance, Group-Only Access Control, and Express Handlebars Admin Panel",
+  "type": "module",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js",
+    "db:init": "node database/init.js",
+    "voice:login": "voice_worker\\.venv\\Scripts\\python.exe voice_worker\\generate_session.py"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-handlebars": "^8.0.1",
+    "express-session": "^1.18.1",
+    "ffmpeg-static": "^5.2.0",
+    "ffprobe-static": "^3.1.0",
+    "mysql2": "^3.12.0",
+    "telegraf": "^4.16.3",
+    "yt-dlp-exec": "^1.0.2"
+  }
+}

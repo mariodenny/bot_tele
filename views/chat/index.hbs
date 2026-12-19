@@ -1,0 +1,121 @@
+<div class="page-header">
+  <h1>Chat Reply & Forwarding</h1>
+</div>
+
+{{#if success}}<div class="alert alert-success">{{success}}</div>{{/if}}
+{{#if error}}<div class="alert alert-error">{{error}}</div>{{/if}}
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Send Chat Reply</h2>
+    <form method="POST" action="/chat/reply">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="reply_chat_id">Target Chat ID</label>
+          <input type="text" id="reply_chat_id" name="chat_id" value="{{selectedChatId}}" placeholder="e.g. -1001234567890 or user ID" required />
+        </div>
+        <div class="form-group">
+          <label for="reply_to_message_id">Reply to Message ID (Optional)</label>
+          <input type="text" id="reply_to_message_id" name="reply_to_message_id" placeholder="Leave blank for new message" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="message_text">Message</label>
+        <textarea id="message_text" name="message_text" rows="3" required placeholder="Type your reply to send via Telegram Bot..."></textarea>
+      </div>
+      <button type="submit" class="btn">Send Reply</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Forward Message</h2>
+    <form method="POST" action="/chat/forward">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="from_chat_id">From Chat ID</label>
+          <input type="text" id="from_chat_id" name="from_chat_id" required placeholder="Source Chat ID" />
+        </div>
+        <div class="form-group">
+          <label for="fwd_message_id">Message ID</label>
+          <input type="text" id="fwd_message_id" name="message_id" required placeholder="Source Message ID" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="to_chat_id">Destination Chat ID</label>
+        <input type="text" id="to_chat_id" name="to_chat_id" required placeholder="Target Group or User Chat ID" />
+      </div>
+      <button type="submit" class="btn">Forward Message</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Recent Chat Logs</h2>
+  <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="/chat" class="btn {{#unless selectedChatId}}btn{{else}}btn-secondary{{/unless}} btn-sm">All Chats</a>
+    {{#each knownChats}}
+      <a href="/chat?chat_id={{this.chat_id}}" class="btn {{#if (eq ../selectedChatId this.chat_id)}}btn{{else}}btn-secondary{{/if}} btn-sm">
+        {{#if this.chat_title}}{{this.chat_title}}{{else}}{{this.chat_id}}{{/if}} ({{this.message_count}})
+      </a>
+    {{/each}}
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Dir</th>
+          <th>Chat</th>
+          <th>Sender</th>
+          <th>Msg ID</th>
+          <th>Message</th>
+          <th>Quick Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each logs}}
+          <tr>
+            <td style="white-space:nowrap;">{{this.created_at}}</td>
+            <td>
+              <span class="badge {{statusBadge this.direction}}">{{this.direction}}</span>
+              {{#if this.is_ai_reply}}<span class="badge badge-purple">AI</span>{{/if}}
+            </td>
+            <td>
+              <strong>{{this.chat_title}}</strong><br />
+              <code>{{this.chat_id}}</code>
+            </td>
+            <td>{{this.sender_name}}</td>
+            <td>{{#if this.message_id}}<code>{{this.message_id}}</code>{{else}}-{{/if}}</td>
+            <td>{{truncate this.message_text 140}}</td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="btn btn-secondary btn-sm"
+                onclick="fillReply('{{this.chat_id}}', '{{this.message_id}}')">Reply</button>
+              {{#if this.message_id}}
+                <button type="button" class="btn btn-secondary btn-sm"
+                  onclick="fillForward('{{this.chat_id}}', '{{this.message_id}}')">Forward</button>
+              {{/if}}
+            </td>
+          </tr>
+        {{else}}
+          <tr><td colspan="7" style="color:#6b7280;">No chat messages logged yet.</td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  function fillReply(chatId, messageId) {
+    document.getElementById('reply_chat_id').value = chatId || '';
+    document.getElementById('reply_to_message_id').value = messageId || '';
+    document.getElementById('message_text').focus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function fillForward(chatId, messageId) {
+    document.getElementById('from_chat_id').value = chatId || '';
+    document.getElementById('fwd_message_id').value = messageId || '';
+    document.getElementById('to_chat_id').focus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>

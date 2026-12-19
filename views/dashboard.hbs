@@ -1,0 +1,113 @@
+<div class="page-header">
+  <h1>Control Center Dashboard</h1>
+  <div>
+    <button id="toggleAiBtn" class="btn {{#if aiEnabled}}btn-success{{else}}btn-danger{{/if}}" type="button">
+      AI Bot: {{#if aiEnabled}}ON{{else}}OFF{{/if}} (Click to Switch)
+    </button>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="label">Telegram Bot</div>
+    <div class="value">
+      {{#if botStatus.running}}
+        <span class="badge badge-green">Online</span>
+      {{else}}
+        <span class="badge badge-red">Offline</span>
+      {{/if}}
+    </div>
+    <div class="sub">
+      {{#if botStatus.username}}@{{botStatus.username}}{{else}}{{botStatus.lastError}}{{/if}}
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="label">AI Model (Groq)</div>
+    <div class="value" style="font-size:1.05rem;">{{aiModel}}</div>
+    <div class="sub">Group Gate: {{#if groupAccessOnly}}Strict (Members Only){{else}}Open{{/if}}</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="label">Authorized Groups</div>
+    <div class="value">{{activeGroupsCount}}</div>
+    <div class="sub">Total registered: {{groups.length}}</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="label">Active Employees</div>
+    <div class="value">{{employeeCount}}</div>
+    <div class="sub">Checked in today ({{todayRecap.date}}): {{todayRecap.summary.total_records}}</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="label">Messages Today</div>
+    <div class="value">{{todayMessages}}</div>
+    <div class="sub">Logged incoming, outgoing & AI</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Bot Command Reference</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Command</th><th>Feature</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>/menu</code></td><td>Summon interactive button menu (Attendance, Settings, Music, AI)</td></tr>
+          <tr><td><code>/play &lt;youtube_url&gt;</code></td><td>Auto-play &amp; stream YouTube in Group Video Chat (queue)</td></tr>
+          <tr><td><code>/queue</code> · <code>/skip</code> · <code>/stop</code></td><td>Manage Video Chat music queue (Discord-style)</td></tr>
+          <tr><td><code>/setstream &lt;url&gt; &lt;key&gt;</code></td><td>Save Group Video Chat RTMP Server URL &amp; Stream Key</td></tr>
+          <tr><td><code>/gif [start] [sec&lt;=10]</code></td><td>Reply to a video (or caption) to convert 10s to GIF</td></tr>
+          <tr><td><code>/reply &lt;chat_id&gt; &lt;msg&gt;</code></td><td>Reply or send message to any chat/user</td></tr>
+          <tr><td><code>/forward &lt;chat_id&gt;</code></td><td>Reply to a message to forward it</td></tr>
+          <tr><td><code>/ai on | off | status</code></td><td>Activate/deactivate Groq AI bot</td></tr>
+          <tr><td><code>/ask &lt;question&gt;</code></td><td>Ask Groq AI directly (group Q&A auto-replies when ON)</td></tr>
+          <tr><td><code>/checkin</code> / <code>/checkout</code></td><td>HRIS employee clock-in & clock-out</td></tr>
+          <tr><td><code>/leave &lt;type&gt; &lt;reason&gt;</code></td><td>HRIS submit sick / permit / annual leave</td></tr>
+          <tr><td><code>/setgroup</code></td><td>Register Telegram group for group-only access control</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Recent Media Jobs (YouTube & GIF)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Type</th><th>User ID</th><th>Status</th><th>Time</th></tr>
+        </thead>
+        <tbody>
+          {{#each recentMedia}}
+            <tr>
+              <td><code>{{this.media_type}}</code></td>
+              <td>{{this.telegram_user_id}}</td>
+              <td><span class="badge {{statusBadge this.status}}">{{this.status}}</span></td>
+              <td>{{this.created_at}}</td>
+            </tr>
+          {{else}}
+            <tr><td colspan="4" style="color:#6b7280;">No media jobs yet.</td></tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('toggleAiBtn')?.addEventListener('click', async function () {
+    this.disabled = true;
+    try {
+      const res = await fetch('/setting/toggle-ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const data = await res.json();
+      if (data.success) {
+        location.reload();
+      }
+    } finally {
+      this.disabled = false;
+    }
+  });
+</script>

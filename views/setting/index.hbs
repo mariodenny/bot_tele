@@ -1,0 +1,191 @@
+<div class="page-header">
+  <h1>Bot & AI Settings</h1>
+</div>
+
+{{#if success}}<div class="alert alert-success">{{success}}</div>{{/if}}
+{{#if error}}<div class="alert alert-error">{{error}}</div>{{/if}}
+
+<div class="grid-2">
+  <div class="card">
+    <h2>AI & Access Configuration</h2>
+    <form method="POST" action="/setting/update">
+      <div class="checkbox-row">
+        <input type="checkbox" id="ai_enabled" name="ai_enabled" {{#if settings.ai_enabled}}checked{{/if}} />
+        <label for="ai_enabled" style="margin:0;"><strong>AI Bot Master Switch (ON/OFF)</strong> — Enable Groq AI responses</label>
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="ai_auto_reply_group" name="ai_auto_reply_group" {{#if settings.ai_auto_reply_group}}checked{{/if}} />
+        <label for="ai_auto_reply_group" style="margin:0;"><strong>Auto-Reply Group Questions</strong> — Automatically answer questions in groups</label>
+      </div>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="group_access_only" name="group_access_only" {{#if settings.group_access_only}}checked{{/if}} />
+        <label for="group_access_only" style="margin:0;"><strong>Strict Group-Only Access</strong> — Only members of registered groups can use the bot</label>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="ai_model">Groq Model</label>
+          <input type="text" id="ai_model" name="ai_model" value="{{settings.ai_model}}" required />
+        </div>
+        <div class="form-group">
+          <label for="break_duration_minutes">Max Break (Minutes)</label>
+          <input type="number" id="break_duration_minutes" name="break_duration_minutes" value="{{settings.break_duration_minutes}}" min="1" required />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="work_start_time">Work Start (HH:mm)</label>
+          <input type="time" id="work_start_time" name="work_start_time" value="{{settings.work_start_time}}" required />
+        </div>
+        <div class="form-group">
+          <label for="work_end_time">Work End (HH:mm)</label>
+          <input type="time" id="work_end_time" name="work_end_time" value="{{settings.work_end_time}}" required />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="break_start_time">Break Start (HH:mm)</label>
+          <input type="time" id="break_start_time" name="break_start_time" value="{{settings.break_start_time}}" required />
+        </div>
+        <div class="form-group">
+          <label for="break_end_time">Break End (HH:mm)</label>
+          <input type="time" id="break_end_time" name="break_end_time" value="{{settings.break_end_time}}" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="ai_system_prompt">AI System Prompt</label>
+        <textarea id="ai_system_prompt" name="ai_system_prompt" rows="4">{{settings.ai_system_prompt}}</textarea>
+      </div>
+
+      <button type="submit" class="btn">Save Settings</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Add Authorized Telegram Group</h2>
+    <p style="font-size:0.86rem;color:#6b7280;margin-top:0;">
+      Tip: When you add the bot to a Telegram group (or run <code>/setgroup</code> inside the group), it registers automatically. You can also add a Group Chat ID manually below.
+    </p>
+    <form method="POST" action="/setting/groups">
+      <div class="form-group">
+        <label for="chat_id">Telegram Group Chat ID</label>
+        <input type="text" id="chat_id" name="chat_id" placeholder="e.g. -1001234567890" required />
+      </div>
+      <div class="form-group">
+        <label for="title">Group Title</label>
+        <input type="text" id="title" name="title" placeholder="e.g. Company Main Group" required />
+      </div>
+      <div class="form-group">
+        <label for="chat_type">Chat Type</label>
+        <select id="chat_type" name="chat_type">
+          <option value="supergroup">Supergroup</option>
+          <option value="group">Group</option>
+        </select>
+      </div>
+      <button type="submit" class="btn">Register Group</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Video Chat RTMP Stream Configuration (Discord-like Music)</h2>
+  <p style="font-size:0.86rem;color:#6b7280;margin-top:0;">
+    Start a Video Chat in your Telegram group via <strong>Stream With...</strong>, copy the <strong>Server URL</strong> &amp; <strong>Stream Key</strong>, and save them below (or run <code>/setstream &lt;rtmp_url&gt; &lt;stream_key&gt;</code> inside the group).
+  </p>
+  <form method="POST" action="/setting/groups/stream" class="form-row" style="align-items:flex-end;">
+    <div class="form-group" style="margin-bottom:0;">
+      <label for="stream_chat_id">Group Chat ID</label>
+      <select id="stream_chat_id" name="chat_id" required>
+        <option value="">-- Select Registered Group --</option>
+        {{#each groups}}
+          <option value="{{this.chat_id}}">{{this.title}} ({{this.chat_id}})</option>
+        {{/each}}
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:0;">
+      <label for="rtmp_url">RTMP Server URL</label>
+      <input type="text" id="rtmp_url" name="rtmp_url" placeholder="rtmps://dc4-1.rtmp.t.me/s/" required />
+    </div>
+    <div class="form-group" style="margin-bottom:0;">
+      <label for="rtmp_key">RTMP Stream Key</label>
+      <input type="password" id="rtmp_key" name="rtmp_key" placeholder="1234567890:AbCdEf..." required />
+    </div>
+    <div>
+      <button type="submit" class="btn">Save RTMP Stream</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Registered Allowed Groups</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Chat ID</th>
+          <th>Group Title</th>
+          <th>Type</th>
+          <th>Access Gate</th>
+          <th>Group AI</th>
+          <th>Video Chat RTMP</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each groups}}
+          <tr>
+            <td><code>{{this.chat_id}}</code></td>
+            <td><strong>{{this.title}}</strong></td>
+            <td>{{this.chat_type}}</td>
+            <td>
+              {{#if this.is_active}}
+                <span class="badge badge-green">Active</span>
+              {{else}}
+                <span class="badge badge-gray">Inactive</span>
+              {{/if}}
+            </td>
+            <td>
+              {{#if this.ai_enabled}}
+                <span class="badge badge-green">AI ON</span>
+              {{else}}
+                <span class="badge badge-red">AI OFF</span>
+              {{/if}}
+            </td>
+            <td>
+              {{#if this.rtmp_url}}
+                <span class="badge badge-green">Configured</span><br />
+                <small style="color:#6b7280;">{{this.rtmp_url}}</small>
+              {{else}}
+                <span class="badge badge-gray">Not Set</span>
+              {{/if}}
+            </td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap;">
+              <form method="POST" action="/setting/groups/{{this.chat_id}}/toggle-ai">
+                <input type="hidden" name="ai_enabled" value="{{#if this.ai_enabled}}0{{else}}1{{/if}}" />
+                <button type="submit" class="btn btn-secondary btn-sm">
+                  {{#if this.ai_enabled}}Turn AI Off{{else}}Turn AI On{{/if}}
+                </button>
+              </form>
+              <form method="POST" action="/setting/groups/{{this.id}}/toggle">
+                <input type="hidden" name="is_active" value="{{#if this.is_active}}0{{else}}1{{/if}}" />
+                <button type="submit" class="btn btn-secondary btn-sm">
+                  {{#if this.is_active}}Disable{{else}}Enable{{/if}}
+                </button>
+              </form>
+              <form method="POST" action="/setting/groups/{{this.id}}/delete" onsubmit="return confirm('Remove this group?');">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {{else}}
+          <tr><td colspan="7" style="color:#6b7280;">No allowed groups registered yet. Add the bot to your Telegram group or register one above.</td></tr>
+        {{/each}}
+      </tbody>
+    </table>
+  </div>
+</div>
